@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>FNAF: Old Warehouse</title>
+    <style>
+        body { margin: 0; background: #000; color: white; font-family: 'Courier New', Courier, monospace; overflow: hidden; user-select: none; }
+        
+        /* Telas */
+        .screen { display: none; width: 100vw; height: 100vh; position: relative; }
+        #menu-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; background: url('https://bit.ly/fnaf-bg-example') center/cover; }
+        #game-screen { display: block; background: #111; }
+
+        /* Interface do Escritório */
+        #office { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; flex-direction: column; }
+        #energy-bar { position: absolute; top: 20px; left: 20px; font-size: 20px; color: #0f0; }
+        
+        /* Monitor de Câmeras */
+        #camera-feed { width: 80%; height: 60%; border: 4px solid #444; background: #222; position: relative; display: none; }
+        .static-effect { position: absolute; width: 100%; height: 100%; background: url('https://media.giphy.com/media/oEI9uWUicG3BK/giphy.gif'); opacity: 0.1; pointer-events: none; }
+
+        /* Botões */
+        .btn { padding: 15px 30px; background: rgba(0,0,0,0.8); border: 2px solid #555; color: white; cursor: pointer; margin: 10px; font-size: 18px; }
+        .btn:active { background: #ffaa00; color: black; }
+        #cam-toggle { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); width: 200px; }
+        
+        /* Modal do Pen-drive */
+        #download-overlay { display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); flex-direction: column; align-items: center; justify-content: center; }
+        #progress-container { width: 80%; height: 30px; border: 2px solid #fff; margin-top: 20px; }
+        #progress-bar { width: 0%; height: 100%; background: #0f0; transition: width 0.1s; }
+    </style>
+</head>
+<body>
+
+    <div id="menu-screen" class="screen" style="display: flex;">
+        <h1 style="text-align: center; text-shadow: 2px 2px #f00;">FNAF: THE OLD WAREHOUSE</h1>
+        <button class="btn" onclick="startGame()">INICIAR NOITE 1</button>
+    </div>
+
+    <div id="game-screen" class="screen">
+        <div id="energy-bar">ENERGIA: <span id="power">100</span>%</div>
+        
+        <div id="office">
+            <h2 id="room-name">ESCRITÓRIO</h2>
+            <div id="camera-feed">
+                <div class="static-effect"></div>
+                <div id="cam-label" style="position:absolute; top:10px; right:10px;">CAM 01</div>
+            </div>
+            <button id="cam-toggle" class="btn" onclick="toggleCams()">MONITOR</button>
+            <button id="usb-btn" class="btn" style="position: absolute; right: 20px; bottom: 20px; display:none;" onclick="startDownload()">COLETAR PEN-DRIVE</button>
+        </div>
+
+        <div id="download-overlay">
+            <h3>BAIXANDO ARQUIVOS CONFIDENCIAIS...</h3>
+            <div id="progress-container"><div id="progress-bar"></div></div>
+            <p id="status-text">Não saia do terminal!</p>
+        </div>
+    </div>
+
+    <script>
+        let energy = 100;
+        let camOpen = false;
+        let gameActive = false;
+        let night = 1;
+
+        function startGame() {
+            document.getElementById('menu-screen').style.display = 'none';
+            document.getElementById('game-screen').style.display = 'block';
+            gameActive = true;
+            startEnergyDrain();
+            
+            // Simular o fim da noite após 30 segundos para teste
+            setTimeout(() => {
+                document.getElementById('usb-btn').style.display = 'block';
+                alert("O turno acabou! Vá ao terminal coletar o pen-drive!");
+            }, 20000);
+        }
+
+        function startEnergyDrain() {
+            const drain = setInterval(() => {
+                if (!gameActive) { clearInterval(drain); return; }
+                
+                let consumption = camOpen ? 2 : 1;
+                energy -= consumption;
+                document.getElementById('power').innerText = energy;
+
+                if (energy <= 0) {
+                    gameActive = false;
+                    alert("A ENERGIA ACABOU... ELE ESTÁ ATRÁS DE VOCÊ.");
+                    location.reload();
+                }
+            }, 3000); 
+        }
+
+        function toggleCams() {
+            camOpen = !camOpen;
+            document.getElementById('camera-feed').style.display = camOpen ? 'block' : 'none';
+            document.getElementById('room-name').innerText = camOpen ? "SISTEMA DE CÂMERAS" : "ESCRITÓRIO";
+        }
+
+        function startDownload() {
+            document.getElementById('download-overlay').style.display = 'flex';
+            let progress = 0;
+            const bar = document.getElementById('progress-bar');
+            
+            const interval = setInterval(() => {
+                progress += 2;
+                bar.style.width = progress + "%";
+                
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    alert("DOWNLOAD CONCLUÍDO! Você sobreviveu à noite " + night);
+                    night++;
+                    location.reload(); // Reinicia para a próxima (simulação)
+                }
+            }, 100);
+        }
+    </script>
+</body>
+</html>
